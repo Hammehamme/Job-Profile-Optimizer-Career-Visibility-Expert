@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Loyalty & Rewards OS</title>
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --primary: #0f172a;       /* Midnight Blue */
+            --primary-hover: #1e293b;
+            --accent-gold: #f59e0b;   /* Gold for Points/Rewards */
+            --accent-green: #10b981;  /* Emerald for Tasks/Earning */
+            --accent-red: #ef4444;    /* Crimson for Burning */
+            --bg-page: #f8fafc;
+            --bg-panel: #ffffff;
+            --text-dark: #0f172a;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            
+            --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { font-family: var(--font-ui); background-color: var(--bg-page); color: var(--text-dark); line-height: 1.5; }
+
+        /* --- Header --- */
+        header { background-color: var(--primary); color: white; padding: 1.5rem 2rem; text-align: center; border-bottom: 4px solid var(--accent-gold); }
+        header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px;}
+        header p { font-size: 0.95rem; color: #cbd5e1; margin-top: 0.3rem; }
+
+        /* --- Layout Container --- */
+        .container { display: flex; flex-direction: row; gap: 1.5rem; max-width: 1500px; margin: 2rem auto; padding: 0 1.5rem; height: calc(100vh - 150px); }
+
+        /* --- Sidebar Controls --- */
+        .sidebar { flex: 0 0 350px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .section-title { font-size: 1rem; font-weight: 800; color: var(--primary); border-bottom: 2px solid var(--bg-page); padding-bottom: 0.5rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+        .form-row { display: flex; gap: 1rem; }
+        .form-row .form-group { flex: 1; }
+        
+        label { font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input[type="text"], input[type="number"] {
+            width: 100%; padding: 0.7rem; font-family: inherit; font-size: 0.95rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: #f8fafc; transition: all 0.2s;
+        }
+
+        input:focus { outline: none; border-color: var(--accent-gold); background-color: white; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1); }
+
+        button { font-family: inherit; cursor: pointer; transition: all 0.2s ease; border: none; border-radius: 4px; }
+        
+        .btn-add-task { background-color: var(--accent-green); color: white; padding: 0.8rem; font-weight: 700; text-transform: uppercase; }
+        .btn-add-task:hover { background-color: #059669; }
+        
+        .btn-add-reward { background-color: var(--primary); color: white; padding: 0.8rem; font-weight: 700; text-transform: uppercase; }
+        .btn-add-reward:hover { background-color: var(--primary-hover); }
+
+        .btn-danger { background-color: transparent; color: var(--accent-red); padding: 0.5rem; font-size: 0.8rem; border: 1px solid var(--accent-red); margin-top: auto; }
+        .btn-danger:hover { background-color: var(--accent-red); color: white; }
+
+        /* --- Main Content Area --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; background: var(--bg-page); border-radius: var(--radius); overflow: hidden; min-width: 0; }
+
+        /* Dashboard Top Bar */
+        .dashboard-bar { background: var(--primary); padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; color: white; border-radius: var(--radius) var(--radius) 0 0; }
+        .stat-box { text-align: center; }
+        .stat-label { font-size: 0.8rem; text-transform: uppercase; color: #cbd5e1; letter-spacing: 1px; font-weight: 600; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: var(--accent-gold); text-shadow: 0 2px 4px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .stat-value-sm { font-size: 1.5rem; font-weight: 700; color: white; }
+
+        /* Game Board Area */
+        .game-board { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 2rem; }
+        
+        .board-section h2 { font-size: 1.2rem; color: var(--primary); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+        
+        .card { background: white; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        
+        .card-info h3 { font-size: 1rem; margin: 0 0 0.2rem 0; color: var(--primary); }
+        .card-points { font-size: 0.9rem; font-weight: 700; }
+        .points-earn { color: var(--accent-green); }
+        .points-burn { color: var(--accent-red); }
+
+        .btn-action { padding: 0.5rem 1rem; font-weight: 700; color: white; border-radius: 4px; }
+        .btn-earn { background-color: var(--accent-green); }
+        .btn-earn:hover { background-color: #059669; }
+        .btn-burn { background-color: var(--primary); }
+        .btn-burn:hover { background-color: var(--primary-hover); }
+        .btn-burn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        
+        .btn-del { background: none; border: none; color: #cbd5e1; cursor: pointer; padding: 0 5px; font-size: 1.2rem;}
+        .btn-del:hover { color: var(--accent-red); }
+
+        /* Document Generation Bar */
+        .doc-toolbar { background: white; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .doc-toolbar .actions { display: flex; gap: 0.5rem; }
+        .btn-synth { background-color: var(--accent-gold); color: var(--primary); padding: 0.6rem 1.2rem; font-weight: 700; }
+        .btn-synth:hover { background-color: #d97706; color: white; }
+        .btn-word { background-color: #2563eb; color: white; padding: 0.6rem 1.2rem; display: none;}
+        .btn-pdf { background-color: var(--primary); color: white; padding: 0.6rem 1.2rem; display: none;}
+
+        /* Document Canvas (Hidden by default) */
+        .editor-wrapper { display: none; padding: 2rem; background-color: #e2e8f0; justify-content: center; flex: 1; overflow-y: auto; }
+        div#documentEditor { background-color: white; width: 21cm; min-height: 29.7cm; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1); outline: none; padding: 0; }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 1100px) { .container { flex-direction: column; height: auto; } .sidebar { flex: none; width: 100%; } div#documentEditor { width: 100%; min-height: auto;} }
+        @media (max-width: 600px) { .dashboard-bar { flex-direction: column; gap: 1rem; } .doc-toolbar { flex-direction: column; gap: 1rem; align-items: stretch; } .doc-toolbar .actions { flex-direction: column;} }
+
+        /* --- Print Styles --- */
+        @media print {
+            body, .editor-wrapper, .container { background: white !important; margin: 0; padding: 0; }
+            header, .sidebar, .dashboard-bar, .game-board, .doc-toolbar { display: none !important; }
+            .container { display: block; max-width: 100%; height: auto; }
+            .main-content { border: none; box-shadow: none; display: block; }
+            .editor-wrapper { display: flex !important; padding: 0 !important; }
+            div#documentEditor { padding: 0 !important; margin: 0 !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💎 Personal Loyalty & Rewards OS</h1>
+        <p>Gamify Your Habits. Earn Your Indulgences.</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div>
+                <div class="section-title">Earn Points (Add Task)</div>
+                <div class="form-group">
+                    <label>Habit / Task Name</label>
+                    <input type="text" id="taskName" placeholder="e.g., 1 Hour Deep Work, Gym Session">
+                </div>
+                <div class="form-group">
+                    <label>Points to Award</label>
+                    <input type="number" id="taskPoints" placeholder="e.g., 50">
+                </div>
+                <button class="btn-add-task" onclick="addTask()">+ Add Task</button>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <div class="section-title">Burn Points (Add Reward)</div>
+                <div class="form-group">
+                    <label>Reward / Indulgence Name</label>
+                    <input type="text" id="rewardName" placeholder="e.g., 1 Hr Video Games, Fancy Coffee">
+                </div>
+                <div class="form-group">
+                    <label>Point Cost</label>
+                    <input type="number" id="rewardCost" placeholder="e.g., 150">
+                </div>
+                <button class="btn-add-reward" onclick="addReward()">+ Add Reward</button>
+            </div>
+
+            <button class="btn-danger" onclick="resetDatabase()">Reset Entire Database</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <div class="dashboard-bar">
+                <div class="stat-box">
+                    <div class="stat-label">Current Balance</div>
+                    <div class="stat-value">💎 <span id="currentBalance">0</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Current Level</div>
+                    <div class="stat-value-sm">LVL <span id="currentLevel">1</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Lifetime XP Earned</div>
+                    <div class="stat-value-sm" id="lifetimeXP">0</div>
+                </div>
+            </div>
+
+            <!-- Game Board View -->
+            <div id="gameBoard" class="game-board">
+                
+                <div class="board-section">
+                    <h2>Available Tasks (Earn)</h2>
+                    <div id="tasksGrid" class="grid-container">
+                        <!-- Tasks injected here -->
+                    </div>
+                </div>
+
+                <div class="board-section">
+                    <h2>Rewards Store (Burn)</h2>
+                    <div id="rewardsGrid" class="grid-container">
+                        <!-- Rewards injected here -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Document Generation View (Hidden initially) -->
+            <div id="editorWrapper" class="editor-wrapper">
+                <div id="documentEditor" contenteditable="true" spellcheck="false"></div>
+            </div>
+
+            <div class="doc-toolbar">
+                <div style="font-size: 0.85rem; color: var(--text-light); font-weight: 600;">Accountability Reporting</div>
+                <div class="actions">
+                    <button class="btn-synth" id="btnToggleView" onclick="toggleView()">Generate Accountability Dossier</button>
+                    <button class="btn-word" id="btnWord" onclick="exportToWord()">Download Word</button>
+                    <button class="action-btn btn-pdf" id="btnPdf" onclick="window.print()">Save PDF</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- 1. Database & State Management (Local Storage) ---
+        let db = JSON.parse(localStorage.getItem('loyaltyDB')) || {
+            balance: 0,
+            lifetimeXP: 0,
+            tasks: [
+                { id: 1, name: "1 Hour Deep Work", points: 50 },
+                { id: 2, name: "Complete Workout", points: 100 },
+                { id: 3, name: "Read 1 Chapter", points: 25 }
+            ],
+            rewards: [
+                { id: 1, name: "1 Hr Guilt-Free Gaming", cost: 100 },
+                { id: 2, name: "Buy Specialty Coffee", cost: 150 },
+                { id: 3, name: "Skip a Chore", cost: 300 }
+            ],
+            history: [] // { id, date, name, amount, type: 'earn'|'burn' }
+        };
+
+        let isDocumentView = false;
+
+        function saveDB() {
+            localStorage.setItem('loyaltyDB', JSON.stringify(db));
+            updateDashboard();
+            renderBoard();
+        }
+
+        // --- 2. Core Actions ---
+        function addTask() {
+            const name = document.getElementById('taskName').value.trim();
+            const points = parseInt(document.getElementById('taskPoints').value);
+            if (!name || isNaN(points) || points <= 0) return alert("Enter valid task name and points.");
+            
+            db.tasks.push({ id: Date.now(), name, points });
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskPoints').value = '';
+            saveDB();
+        }
+
+        function addReward() {
+            const name = document.getElementById('rewardName').value.trim();
+            const cost = parseInt(document.getElementById('rewardCost').value);
+            if (!name || isNaN(cost) || cost <= 0) return alert("Enter valid reward name and cost.");
+            
+            db.rewards.push({ id: Date.now(), name, cost });
+            document.getElementById('rewardName').value = '';
+            document.getElementById('rewardCost').value = '';
+            saveDB();
+        }
+
+        function removeTask(id) {
+            db.tasks = db.tasks.filter(t => t.id !== id);
+            saveDB();
+        }
+
+        function removeReward(id) {
+            db.rewards = db.rewards.filter(r => t.id !== id); // Bug fix: r.id
+            db.rewards = db.rewards.filter(r => r.id !== id);
+            saveDB();
+        }
+
+        function earnPoints(id) {
+            const task = db.tasks.find(t => t.id === id);
+            if (!task) return;
+
+            db.balance += task.points;
+            db.lifetimeXP += task.points;
+            
+            db.history.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' }),
+                name: task.name,
+                amount: task.points,
+                type: 'earn'
+            });
+
+            // Keep history limited to last 50 items
+            if(db.history.length > 50) db.history.pop();
+            
+            saveDB();
+        }
+
+        function burnPoints(id) {
+            const reward = db.rewards.find(r => r.id === id);
+            if (!reward) return;
+
+            if (db.balance < reward.cost) {
+                alert(`Insufficient Balance! You need ${reward.cost - db.balance} more points to unlock: ${reward.name}`);
+                return;
+            }
+
+            db.balance -= reward.cost;
+            
+            db.history.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' }),
+                name: reward.name,
+                amount: reward.cost,
+                type: 'burn'
+            });
+
+            saveDB();
+        }
+
+        function resetDatabase() {
+            if(confirm("Are you sure? This will wipe all your points, tasks, rewards, and history!")) {
+                localStorage.removeItem('loyaltyDB');
+                location.reload();
+            }
+        }
+
+        // --- 3. UI Rendering ---
+        function updateDashboard() {
+            document.getElementById('currentBalance').innerText = db.balance;
+            document.getElementById('lifetimeXP').innerText = db.lifetimeXP;
+            // Calculate Level: 1 level per 500 XP
+            const level = Math.floor(db.lifetimeXP / 500) + 1;
+            document.getElementById('currentLevel').innerText = level;
+        }
+
+        function renderBoard() {
+            const tasksGrid = document.getElementById('tasksGrid');
+            const rewardsGrid = document.getElementById('rewardsGrid');
+
+            tasksGrid.innerHTML = db.tasks.map(t => `
+                <div class="card">
+                    <div class="card-info">
+                        <h3>${t.name} <button class="btn-del" onclick="removeTask(${t.id})">&times;</button></h3>
+                        <div class="card-points points-earn">+${t.points} XP</div>
+                    </div>
+                    <button class="btn-action btn-earn" onclick="earnPoints(${t.id})">Complete</button>
+                </div>
+            `).join('');
+
+            rewardsGrid.innerHTML = db.rewards.map(r => `
+                <div class="card">
+                    <div class="card-info">
+                        <h3>${r.name} <button class="btn-del" onclick="removeReward(${r.id})">&times;</button></h3>
+                        <div class="card-points points-burn">-${r.cost} 💎</div>
+                    </div>
+                    <button class="btn-action btn-burn" onclick="burnPoints(${r.id})" ${db.balance < r.cost ? 'disabled' : ''}>Redeem</button>
+                </div>
+            `).join('');
+        }
+
+        // --- 4. Document Generation (Accountability Dossier) ---
+        function toggleView() {
+            const board = document.getElementById('gameBoard');
+            const editorWrap = document.getElementById('editorWrapper');
+            const btnToggle = document.getElementById('btnToggleView');
+            const btnWord = document.getElementById('btnWord');
+            const btnPdf = document.getElementById('btnPdf');
+
+            isDocumentView = !isDocumentView;
+
+            if (isDocumentView) {
+                board.style.display = 'none';
+                editorWrap.style.display = 'flex';
+                btnToggle.innerText = "Back to Game Board";
+                btnToggle.style.backgroundColor = "var(--primary)";
+                btnToggle.style.color = "white";
+                btnWord.style.display = 'block';
+                btnPdf.style.display = 'block';
+                generateDossier();
+            } else {
+                board.style.display = 'flex';
+                editorWrap.style.display = 'none';
+                btnToggle.innerText = "Generate Accountability Dossier";
+                btnToggle.style.backgroundColor = "var(--accent-gold)";
+                btnToggle.style.color = "var(--primary)";
+                btnWord.style.display = 'none';
+                btnPdf.style.display = 'none';
+                renderBoard(); // Re-render to update button states
+            }
+        }
+
+        function generateDossier() {
+            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            const level = Math.floor(db.lifetimeXP / 500) + 1;
+
+            let historyRows = db.history.map(h => `
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 10px; font-size: 9pt; color: #64748b;">${h.date}</td>
+                    <td style="padding: 10px; font-weight: bold; color: #0f172a;">${h.name}</td>
+                    <td style="padding: 10px; text-align: right; font-weight: bold; color: ${h.type === 'earn' ? '#059669' : '#dc2626'};">
+                        ${h.type === 'earn' ? '+' : '-'}${h.amount}
+                    </td>
+                </tr>
+            `).join('');
+
+            if (db.history.length === 0) historyRows = `<tr><td colspan="3" style="padding: 20px; text-align: center; color: #94a3b8;">No transactions logged yet. Start earning points!</td></tr>`;
+
+            const htmlContent = `
+                <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.6; font-size: 11pt; padding: 2.5cm; box-sizing: border-box; min-height: 29.7cm; background-color: #ffffff;">
+                    
+                    <!-- Header -->
+                    <div style="border-bottom: 5px solid #0f172a; padding-bottom: 25px; margin-bottom: 35px; display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <p style="color: #64748b; font-size: 10pt; font-weight: 800; letter-spacing: 2px; margin: 0 0 5px 0;">BEHAVIORAL ECONOMY REPORT</p>
+                            <h1 style="font-size: 26pt; font-weight: 900; margin: 0 0 5px 0; color: #0f172a; letter-spacing: -0.5px;">Personal Accountability Dossier</h1>
+                        </div>
+                        <div style="text-align: right; font-size: 10pt; color: #64748b;">
+                            <strong>Date Generated:</strong><br>${dateStr}
+                        </div>
+                    </div>
+
+                    <!-- Executive Summary Board -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 35px;">
+                        <tr>
+                            <td style="width: 33%; padding: 20px; border: 1px solid #cbd5e1; background-color: #f8fafc; text-align: center;">
+                                <span style="font-size: 9pt; color: #64748b; text-transform: uppercase; font-weight: bold;">Current Liquid Balance</span><br>
+                                <strong style="font-size: 20pt; color: #f59e0b;">${db.balance} 💎</strong>
+                            </td>
+                            <td style="width: 33%; padding: 20px; border: 1px solid #cbd5e1; background-color: #f8fafc; text-align: center;">
+                                <span style="font-size: 9pt; color: #64748b; text-transform: uppercase; font-weight: bold;">Lifetime XP Earned</span><br>
+                                <strong style="font-size: 20pt; color: #0f172a;">${db.lifetimeXP}</strong>
+                            </td>
+                            <td style="width: 33%; padding: 20px; border: 1px solid #cbd5e1; background-color: #f0fdf4; text-align: center;">
+                                <span style="font-size: 9pt; color: #065f46; text-transform: uppercase; font-weight: bold;">Current Level</span><br>
+                                <strong style="font-size: 20pt; color: #059669;">LVL ${level}</strong>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Statement of Purpose -->
+                    <p style="margin-bottom: 30px; color: #334155; font-style: italic; text-align: justify; border-left: 4px solid #cbd5e1; padding-left: 15px;">
+                        "Discipline equals freedom. This ledger represents a quantifiable track record of promises kept to myself. Points earned are a direct reflection of friction overcome, and points burned are earned indulgences taken without guilt."
+                    </p>
+
+                    <!-- Transaction Ledger -->
+                    <h2 style="font-size: 14pt; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 15px; text-transform: uppercase;">Recent Transaction Ledger</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; text-align: left;">
+                        <tr style="background-color: #0f172a; color: white;">
+                            <th style="padding: 10px; width: 25%; font-size: 10pt;">Date & Time</th>
+                            <th style="padding: 10px; width: 60%; font-size: 10pt;">Action / Habit</th>
+                            <th style="padding: 10px; width: 15%; text-align: right; font-size: 10pt;">Points</th>
+                        </tr>
+                        ${historyRows}
+                    </table>
+
+                    <!-- Footer -->
+                    <div style="margin-top: 50px; text-align: center; border-top: 1px dashed #cbd5e1; padding-top: 20px;">
+                        <p style="font-family: sans-serif; font-size: 9pt; color: #94a3b8; margin: 0;">
+                            Personal Loyalty & Rewards OS • Internal Audit Document
+                        </p>
+                    </div>
+
+                </div>
+            `;
+
+            document.getElementById('documentEditor').innerHTML = htmlContent;
+        }
+
+        // --- 5. Export to Word ---
+        function exportToWord() {
+            const editor = document.getElementById('documentEditor');
+            
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Accountability Dossier</title></head>
+                <body>${editor.innerHTML}</body>
+                </html>
+            `;
+            
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement("a");
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.href = url;
+            downloadLink.download = `Accountability_Dossier.doc`;
+            downloadLink.click();
+            
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+        }
+
+        // Init App
+        window.onload = () => {
+            updateDashboard();
+            renderBoard();
+        };
+    </script>
+</body>
+</html>
+
